@@ -1,0 +1,61 @@
+# 企业微信配置
+wecom:
+  # 代开发应用的配置信息
+  corp_id: "YOUR_CORP_ID"                    # 企业ID
+  agent_id: "YOUR_AGENT_ID"                  # 应用AgentID
+  secret: "YOUR_APP_SECRET"                  # 应用Secret
+  token: "YOUR_CALLBACK_TOKEN"               # 回调Token
+  encoding_aes_key: "YOUR_ENCODING_AES_KEY"  # 回调EncodingAESKey
+  # 回调地址（企业微信后台配置）
+  callback_url: "https://your-domain.com/we_com_mgm_callback"
+  oauth_callback_url: "https://your-domain.com/api/login/wxcallback"
+
+# 数据库配置
+database:
+  host: "localhost"
+  port: 3306
+  username: "root"
+  password: "your_database_password"
+  database: "wecom_agent"
+  charset: "utf8mb4"
+
+# 应用配置
+app:
+  host: "0.0.0.0"
+  port: 8080
+  debug: false
+  secret_key: "your-random-secret-key-here"
+
+# 通知配置
+notification:
+  enabled: true
+  # 企业微信群机器人
+  wecom_webhook: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=YOUR_WEBHOOK_KEY"
+  # 邮件通知
+  email:
+    enabled: false
+    smtp_host: "smtp.example.com"
+    smtp_port: 587
+    username: "notify@example.com"
+    password: "email_password"
+    to_addrs:
+      - "admin@example.com"
+
+# 定时任务配置
+scheduler:
+  # 通讯录同步间隔（分钟）
+  contacts_sync_interval: 60
+  # 审批同步间隔（分钟）
+  approvals_sync_interval: 30
+  # 日程同步间隔（分钟）
+  calendars_sync_interval: 15
+  # 是否启用定时任务
+  enabled: true
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/wecom_agent.log"
+  max_bytes: 10485760  # 10MB
+  backup_count: 5

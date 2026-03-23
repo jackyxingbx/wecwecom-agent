@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业微信登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            padding: 50px 40px;
+            text-align: center;
+            max-width: 420px;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #07c160, #10b981, #34d399);
+        }
+        
+        .logo-container {
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #07c160, #10b981);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 30px rgba(7, 193, 96, 0.3);
+        }
+        
+        .logo svg {
+            width: 48px;
+            height: 48px;
+            fill: white;
+        }
+        
+        h1 {
+            color: #1a1a2e;
+            margin-bottom: 8px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 35px;
+            font-size: 15px;
+        }
+        
+        .qrcode-wrapper {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin: 0 auto 25px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .qrcode-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+        
+        .qrcode-loading {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #f8fafc;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #e2e8f0;
+            border-top-color: #07c160;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 12px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            color: #64748b;
+            font-size: 14px;
+        }
+        
+        .tips {
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+            padding: 15px 20px;
+            background: #f8fafc;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .tips svg {
+            width: 16px;
+            height: 16px;
+            vertical-align: middle;
+            margin-right: 6px;
+            fill: #07c160;
+        }
+        
+        .refresh-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #07c160, #10b981);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(7, 193, 96, 0.3);
+        }
+        
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(7, 193, 96, 0.4);
+        }
+        
+        .refresh-btn:active {
+            transform: translateY(0);
+        }
+        
+        .refresh-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: currentColor;
+        }
+        
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        /* 扫码成功动画 */
+        .scan-success {
+            animation: pulse 0.6s ease-in-out;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo-container">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                </svg>
+            </div>
+            <h1>企业微信登录</h1>
+            <p class="subtitle">使用企业微信扫码授权，快速登录系统</p>
+        </div>
+        
+        <div class="qrcode-wrapper" id="qrcodeContainer">
+            <div class="qrcode-loading" id="qrcodeLoading">
+                <div class="spinner"></div>
+                <span class="loading-text">正在加载二维码...</span>
+            </div>
+        </div>
+        
+        <div class="tips">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+            请使用企业微信扫描上方二维码<br>
+            完成授权后即可登录
+        </div>
+        
+        <button class="refresh-btn" onclick="location.reload()">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+            </svg>
+            刷新二维码
+        </button>
+        
+        <!-- 回调监控面板 -->
+        <div style="margin-top: 20px; text-align: left; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden;">
+            <div style="background: #f8fafc; padding: 10px 15px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-weight: 600; color: #1a1a2e; font-size: 13px;">📡 回调监控</span>
+                <span id="connectionStatus" style="font-size: 12px; color: #64748b;">● 连接中...</span>
+            </div>
+            <div id="callbackLog" style="height: 150px; overflow-y: auto; padding: 10px 15px; font-family: 'Monaco', 'Menlo', monospace; font-size: 11px; background: #1a1a2e; color: #10b981; line-height: 1.6;">
+                <div style="color: #64748b;">等待回调信息...</div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <span id="corpId"></span>
+        </div>
+    </div>
+    
+    <script>
+        // 获取二维码URL
+        fetch('/api/login/wxqrcode')
+            .then(r => r.json())
+            .then(data => {
+                if (data.code === 0) {
+                    document.getElementById('corpId').textContent = '企业ID: ' + data.data.corp_id;
+                    const container = document.getElementById('qrcodeContainer');
+                    
+                    // 创建iframe
+                    const iframe = document.createElement('iframe');
+                    iframe.src = data.data.qrcode_url;
+                    iframe.scrolling = 'no';
+                    container.innerHTML = '';
+                    container.appendChild(iframe);
+                    
+                    // iframe加载完成后隐藏loading
+                    iframe.onload = function() {
+                        const loadingEl = document.getElementById('qrcodeLoading');
+                        if (loadingEl) loadingEl.classList.add('hidden');
+                        container.classList.add('scan-success');
+                    };
+                    
+                    // 轮询检查登录状态
+                    startLoginCheck();
+                } else {
+                    document.getElementById('qrcodeContainer').innerHTML = 
+                        '<div style="padding:40px;color:#ef4444;font-size:14px;">加载失败，请刷新重试</div>';
+                }
+            })
+            .catch(e => {
+                document.getElementById('qrcodeContainer').innerHTML = 
+                    '<div style="padding:40px;color:#ef4444;font-size:14px;">网络错误，请检查网络连接</div>';
+            });
+        
+        // 轮询检查登录状态
+        function startLoginCheck() {
+            const checkInterval = setInterval(function() {
+                fetch('/api/login/check')
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.code === 0 && data.data.logged_in) {
+                            // 已登录成功，跳转
+                            clearInterval(checkInterval);
+                            window.location.href = '/success';
+                        }
+                    })
+                    .catch(e => console.log('检查登录状态...'));
+            }, 2000);
+            
+            // 30分钟后停止轮询
+            setTimeout(function() {
+                clearInterval(checkInterval);
+            }, 1800000);
+        }
+        
+        // 检查URL是否有code参数（企业微信回调）
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.has('code')) {
+            // 企业微信回调，带了code参数
+            addLog('收到回调: ' + window.location.href);
+            // 立即检查登录状态
+            fetch('/api/login/check')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.code === 0 && data.data.logged_in) {
+                        window.location.href = '/success';
+                    }
+                })
+                .catch(e => {
+                    // 出错也尝试跳转
+                    window.location.href = '/success';
+                });
+        }
+        
+        // 回调监控
+        let lastLogId = 0;
+        const callbackLog = document.getElementById('callbackLog');
+        const connectionStatus = document.getElementById('connectionStatus');
+        
+        function addLog(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const colors = {
+                'info': '#10b981',
+                'success': '#22c55e',
+                'error': '#ef4444',
+                'warning': '#f59e0b'
+            };
+            const div = document.createElement('div');
+            div.innerHTML = `<span style="color: #64748b;">[${time}]</span> <span style="color: ${colors[type] || colors.info}">${message}</span>`;
+            callbackLog.insertBefore(div, callbackLog.firstChild);
+        }
+        
+        function fetchCallbackLogs() {
+            fetch('/api/login/callback_logs')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.code === 0 && data.data) {
+                        connectionStatus.textContent = '● 已连接';
+                        connectionStatus.style.color = '#22c55e';
+                        
+                        const logs = data.data;
+                        if (logs.length > 0 && logs[0].id !== lastLogId) {
+                            lastLogId = logs[0].id;
+                            logs.forEach(log => {
+                                addLog(log.message, log.type);
+                            });
+                        }
+                    }
+                })
+                .catch(e => {
+                    connectionStatus.textContent = '● 重连中...';
+                    connectionStatus.style.color = '#f59e0b';
+                });
+        }
+        
+        // 每秒轮询回调日志
+        setInterval(fetchCallbackLogs, 1000);
+        addLog('监控已启动，等待回调...', 'info');
+    </script>
+</body>
+</html>

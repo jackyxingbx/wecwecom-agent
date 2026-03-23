@@ -1,0 +1,57 @@
+# 企业微信代开发应用 - Docker Compose 配置
+
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wecom-agent
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      # 挂载配置文件（使用示例配置）
+      - ./config:/app/config:ro
+      # 挂载日志目录
+      - ./logs:/app/logs
+      # 挂载SSL证书目录
+      - ./ssl:/app/ssl:ro
+    environment:
+      - FLASK_ENV=production
+      - TZ=Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - wecom-network
+
+  mysql:
+    image: mysql:8.0
+    container_name: wecom-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-wecom_password}
+      MYSQL_DATABASE: ${DB_NAME:-wecom_agent}
+      MYSQL_USER: ${DB_USERNAME:-wecom_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-wecom_password}
+      TZ: Asia/Shanghai
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_PASSWORD:-wecom_password}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - wecom-network
+
+networks:
+  wecom-network:
+    driver: bridge
+
+volumes:
+  mysql-data:

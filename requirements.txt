@@ -1,0 +1,38 @@
+# 企业微信代开发应用依赖
+# Python >= 3.10 required
+
+# Web框架
+Flask==3.0.0
+Flask-CORS==4.0.0
+APScheduler==3.10.4
+
+# 数据库
+PyMySQL==1.1.0
+SQLAlchemy>=2.0.35
+pymysql==1.1.0
+
+# 企业微信API
+requests==2.31.0
+wechatpy==2.0.0a26
+
+# 配置管理
+PyYAML==6.0.1
+
+# 日志
+python-json-logger==2.0.7
+
+# 邮件通知
+yagmail==0.15.293
+
+# 数据处理
+pandas>=2.2.0
+python-dateutil==2.8.2
+
+# 加密解密
+cryptography==41.0.7
+
+# 开发/测试依赖
+pytest>=7.4.0
+pytest-cov>=4.1.0
+black>=23.0.0
+flake8>=6.1.0

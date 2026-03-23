@@ -1,0 +1,27 @@
+# Docker 构建忽略文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.git/
+.gitignore
+.env
+.env.*
+*.log
+logs/
+.DS_Store
+.vscode/
+.idea/
+*.md
+!requirements.txt
